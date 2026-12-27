@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One thing at a time</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#e8e2f1"><meta name="apple-mobile-web-app-title" content="One thing">
+<meta name="claude:search" content="Daily planner for ADHD and sensory sensitivities. Shows one task with a time disc that empties, three priorities a day, routines to tick, if-then plans, sensory tips and ways to do wet, dirty or smelly jobs. A crisis tab guides you through calming down before yelling. Calm lavender and plum look. Similar to a planner, a visual timer and a checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e8e2f1,#1d1830);--ink:light-dark(#2a2340,#ece6f7);--soft:light-dark(#5a5074,#b9afd0);--panel:light-dark(#f8f5fc,#2a2342);--line:light-dark(#8d82a8,#756a92);--main:light-dark(#57458a,#b3a1e6);--on:light-dark(#fff,#1d1830);--hot:light-dark(#a3431c,#f5b382);--rest:light-dark(#d2c8e4,#3a3158)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tono=chiaro]{color-scheme:light}:root[data-tono=scuro]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',Verdana,sans-serif;overflow-x:clip}
+:root[data-big] body{font-size:20px}
+main{max-width:720px;margin:auto;padding:20px 16px 110px}
+h1{font-size:34px;line-height:1.08;margin:0 0 6px;overflow-wrap:anywhere}h2{font-size:22px;line-height:1.2;margin:34px 0 8px}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:62ch}.s{color:var(--soft);font-size:15px}a{color:var(--main)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:var(--panel);padding:8px 14px}
+input,select,textarea{width:100%}button{cursor:pointer}
+button.p{background:var(--main);color:var(--on);border-color:var(--main);font-weight:700}
+button.t{background:none;border-color:transparent;color:var(--soft);padding-inline:10px}
+button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+label{display:block;font-size:15px;color:var(--soft)}
+.r{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.r>.g{flex:1 1 200px}
+.c{background:var(--panel);border-radius:18px;padding:16px;margin:0 0 12px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+#disc{display:block;width:min(72vw,330px);margin:18px auto 8px}
+#left{font-size:30px;font-weight:700;text-align:center;line-height:1.2;margin:0 auto 14px}
+#left.over{color:var(--hot)}
+#ctl,#ctl2{justify-content:center;margin-bottom:10px}
+.first{font-size:20px;margin:0}
+</style>
+<section id="v-ora">
+  <h1 id="nowT">One thing at a time</h1>
+  <p class="first" id="nowS"></p>
+  <svg id="disc" viewBox="0 0 100 100" role="img" aria-label="Time left">
+    <circle cx="50" cy="50" r="49" fill="var(--rest)"/>
+    <circle id="pie" cx="50" cy="50" r="23" fill="none" stroke="var(--main)" stroke-width="46" pathLength="100" stroke-dasharray="100 100" transform="rotate(-90 50 50) scale(1 -1) translate(0 -100)"/>
+    <g stroke="var(--bg)" stroke-width="1"><path d="M50 1v7M50 92v7M1 50h7M92 50h7"/></g>
+  </svg>
+  <p id="left" role="status"></p>
+  <div class="r" id="ctl"></div>
+  <div class="r" id="ctl2"></div>
+  <div id="stuck" class="c" hidden></div>
+  <form id="f-park" class="r"><div class="g"><label for="park">A thought distracting you? Park it here</label><input id="park" autocomplete="off" maxlength="200"></div><button style="align-self:end">Park it</button></form>
+</section>
+
+<section id="v-oggi" hidden>
+  <h1>Today, three at most</h1>
+  <p class="s">Write down everything on your mind. Then pick only three.</p>
+  <form id="f-add" class="r"><div class="g"><label for="add">What's on your mind?</label><input id="add" autocomplete="off" maxlength="200"></div><button class="p" style="align-self:end">Add</button></form>
+  <h2>My three</h2><p class="s" id="ratio"></p><div id="top"></div>
+  <h2>To decide, no rush</h2><div id="inbox"></div>
+  <h2>When do I need to move?</h2>
+  <div class="c">
+    <div class="r"><div class="g"><label for="aT">I must be there at</label><input id="aT" type="time"></div><div class="g"><label for="aV">Travel, minutes</label><input id="aV" type="number" min="0" max="600" inputmode="numeric"></div><div class="g"><label for="aP">Getting ready, minutes</label><input id="aP" type="number" min="0" max="600" inputmode="numeric"></div></div>
+    <p id="aO" role="status" style="margin:12px 0 0"></p>
+  </div>
+</section>
+
+<section id="v-rout" hidden>
+  <h1>Routines</h1><p class="s">Ticks reset every day. A skipped day doesn't count and isn't shown.</p>
+  <div id="routs"></div>
+  <form id="f-rout" class="r"><div class="g"><label for="rN">New routine</label><input id="rN" autocomplete="off" maxlength="60"></div><button style="align-self:end">Create</button></form>
+  <h2>If… then… plans</h2>
+  <p>Link one exact situation to one single action. Read them again in the morning.</p>
+  <div id="plans"></div>
+  <form id="f-plan" class="c"><label for="pS">If… (when, where)</label><input id="pS" autocomplete="off" maxlength="160" placeholder="I come home with my keys"><label for="pA" style="margin-top:10px">then… (one action)</label><input id="pA" autocomplete="off" maxlength="160" placeholder="I put them in the bowl by the door"><button style="margin-top:12px">Save the plan</button></form>
+</section>
+
+<section id="v-sensi" hidden>
+  <h1>How am I right now?</h1>
+  <div class="r" id="mood" style="margin:14px 0"></div>
+  <div id="tips" aria-live="polite"></div>
+  <h2 id="yuck">Wet, dirty or smelly jobs</h2>
+  <p>Pick a job. The aim is less contact, not more willpower.</p>
+  <div class="r" id="jobs"></div>
+  <div id="job" aria-live="polite" style="margin-top:12px"></div>
+  <p class="s">Handing a job over or swapping it with someone also counts as a solution. If avoiding these things gets in the way of washing, eating or your day, an occupational therapist can help.</p>
+  <h2>Background noise</h2>
+  <p class="s">Start low. If it bothers you after a few minutes, turn it off: it doesn't help everyone.</p>
+  <div class="r" id="noise"></div>
+  <label for="vol" style="margin-top:10px">Volume</label><input id="vol" type="range" min="1" max="50" style="padding:0">
+  <h2>My profile</h2>
+  <p>For each sense, pick the phrase that fits you best. The tips and the app adapt.</p>
+  <div id="prof"></div>
+  <h2>How the app behaves</h2>
+  <div class="c">
+    <label for="sSig">When time is up</label><select id="sSig"><option value="vis">Visual signal only</option><option value="soft">One soft sound</option><option value="forte">Repeated sound and vibration</option></select>
+    <label for="sTono" style="margin-top:10px">Screen</label><select id="sTono"><option value="">Same as the phone</option><option value="chiaro">Light</option><option value="scuro">Dark, less light</option></select>
+    <label for="sBig" style="margin-top:10px">Text</label><select id="sBig"><option value="">Normal</option><option value="1">Large</option></select>
+  </div>
+  <h2>Backup</h2>
+  <p class="s">Everything stays in this browser only. Clearing browser data or changing phone loses it: copy the text and keep it somewhere safe.</p>
+  <label for="bak">Backup text</label><textarea id="bak" rows="3"></textarea>
+  <div class="r" style="margin-top:10px"><button data-a="go" data-i="perche">Why it works this way</button><button data-a="bakOut">Create and copy</button><button data-a="bakIn">Restore from text</button></div>
+</section>
+
+<style>
+#cBox{background:light-dark(#3a2d66,#2f2554);color:#fff;border-radius:24px;padding:26px 20px;min-height:min(66vh,560px);display:flex;flex-direction:column;justify-content:center;gap:14px;text-align:center}
+#cBox h1{font-size:38px;margin:0}#cBox p{font-size:20px;margin:0 auto}#cBox .r{justify-content:center}
+#cBox button{background:none;color:#fff;border-color:#b9a9e6}#cBox button.p,#cBox button[aria-pressed=true]{background:#fff;color:#2a2340;border-color:#fff}
+#cBox #cBig{font-size:76px;font-weight:700;line-height:1;margin:0}
+#cAir{width:min(52vw,220px);aspect-ratio:1;border-radius:50%;background:#8d78cc;margin:auto;display:grid;place-items:center;font-size:24px;font-weight:700}
+#cBox label{color:#fff;font-size:18px;display:flex;gap:12px;align-items:center;text-align:left;min-height:46px}#cBox input{width:28px;min-height:28px;height:28px;flex:none;accent-color:#8d78cc}
+#cBox blockquote{margin:0;font-size:20px;border:1.5px solid #b9a9e6;border-radius:16px;padding:14px;text-align:left}
+#show{position:fixed;inset:0;z-index:9;background:#2f2554;color:#fff;border:0;border-radius:0;width:100%;padding:24px;font-size:40px;line-height:1.2;font-weight:700;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;text-align:center;overflow:auto;overflow-wrap:anywhere}
+#show small{font-size:16px;font-weight:400}
+</style>
+<section id="v-crisi" hidden>
+  <div id="cBox"></div>
+  <p style="margin-top:16px"><strong>Afraid you might hurt someone or yourself, or someone is hurting you?</strong> Call <a href="tel:112">112</a>. In Belgium, police: <a href="tel:101">101</a>.</p>
+  <p>To talk to someone, day or night, in Belgium: <a href="tel:+3226484014">02 648 40 14</a> in English, <a href="tel:106">106</a> in Dutch.</p>
+  <details class="c"><summary>Prepare while you are calm</summary>
+    <label for="cr-exit">My exit sentence, shown to the others</label><input id="cr-exit" data-cr="exit" maxlength="140" autocomplete="off">
+    <label for="cr-place" style="margin-top:10px">Where I go</label><input id="cr-place" data-cr="place" maxlength="80" autocomplete="off" placeholder="bedroom, balcony, car park">
+    <label for="cr-signs" style="margin-top:10px">My early signs</label><input id="cr-signs" data-cr="signs" maxlength="140" autocomplete="off" placeholder="hot face, tight jaw, answering too fast">
+    <label for="cr-who" style="margin-top:10px">Who I can call, name and number</label><input id="cr-who" data-cr="who" maxlength="80" autocomplete="off">
+    <h3 style="margin-top:18px">Agree this with the people at home</h3>
+    <ul><li>When I show the sentence, nobody follows me and nobody keeps talking.</li><li>I say when I will be back, and I do come back.</li><li>If there are children, the other adult stays with them.</li></ul>
+  </details>
+  <p class="s">The app keeps no record of crises. <button class="t" data-a="go" data-i="perche">Why it works this way</button></p>
+</section>
+
+<section id="v-perche" hidden>
+  <h1>Why it works this way</h1>
+  <p>Most features link to a study. The strength rating is Claude's reading, not the authors'.</p>
+  <div id="sci"></div>
+  <h2>What this app is not</h2>
+  <p>It is not a treatment and has not been tested. The studies looked at programmes with professionals, not at this app. The profile in Senses is not the Sensory Profile questionnaire. If things weigh heavily on you, talk to your doctor or an occupational therapist (in Belgium: ergotherapeut). If outbursts are frequent, or people around you are afraid of them, ask for help with emotions specifically: there are skills groups for adults with ADHD.</p>
+</section>
+</main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--panel);border-top:1.5px solid var(--rest);display:flex;justify-content:center;padding:6px 4px max(6px,env(safe-area-inset-bottom,0px))}
+nav button{flex:1 1 0;max-width:140px;border:0;padding:8px 2px;font-size:15px;background:none}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+#toast button{background:none;color:inherit;border-color:currentColor;flex:none}
+.it{display:flex;align-items:center;gap:6px}.it label{flex:1;display:flex;gap:12px;align-items:center;min-height:46px;color:var(--ink);font-size:inherit;overflow-wrap:anywhere}
+.it input{width:26px;min-height:26px;height:26px;flex:none;accent-color:var(--main)}.it input:checked+span{text-decoration:line-through;color:var(--soft)}
+summary{min-height:44px;cursor:pointer;font-weight:700;padding:8px 0}
+nav [data-i=crisi]:not([aria-pressed]){color:var(--hot);font-weight:700}
+.lv{font-weight:700;color:var(--main)}.c ul{margin:4px 0 10px;padding-left:20px}
+</style>
+<nav aria-label="Sections" id="nav"></nav>
+<button id="show" data-a="hide" hidden></button>
+<div id="toast" role="status" hidden><span></span><button data-a="undo">Undo</button></div>
+<script>
+{
+const $=i=>document.getElementById(i),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Math.random().toString(36).slice(2,9);
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const KEY='unacosa.v1';
+const R=(n,...i)=>({id:uid(),n,items:i.map(t=>({id:uid(),t,d:false}))});
+// Default texts of the first, Italian version: data saved then still loads, in English
+const IT={"Svuotare la lavastoviglie (esempio)": "Empty the dishwasher (example)", "Apri lo sportello e prendi un solo piatto": "Put on dry gloves and take out one plate", "Mattina": "Morning", "Bere un bicchiere d'acqua": "Drink a glass of water", "Medicine, se ne prendo": "Medicines, if I take any", "Vestiti già scelti ieri": "Clothes chosen yesterday", "Colazione": "Breakfast", "Guardare le mie tre cose": "Look at my three things", "Prima di uscire": "Before leaving", "Telefono": "Phone", "Chiavi": "Keys", "Portafoglio": "Wallet", "Borraccia": "Water bottle", "Cuffie o tappi": "Headphones or earplugs", "Sera": "Evening", "Telefono in carica": "Phone charging", "Vestiti per domani": "Clothes for tomorrow", "Borsa vicino alla porta": "Bag by the door", "Scegliere una cosa per domani": "Pick one thing for tomorrow"},en=x=>Object.hasOwn(IT,x)?IT[x]:x;
+const fresh=()=>({v:1,lang:'en',day:today(),tasks:[{id:'es',t:'Empty the dishwasher (example)',min:10,step:'Put on dry gloves and take out one plate',top:true,done:false}],cur:'es',
+ tm:{len:10,acc:0,since:0,rang:0,two:false},log:[],
+ routs:[R('Morning','Drink a glass of water','Medicines, if I take any','Clothes chosen yesterday','Breakfast','Look at my three things'),R('Before leaving','Phone','Keys','Wallet','Water bottle','Headphones or earplugs','Hooded jacket or umbrella'),R('Evening','Phone charging','Clothes for tomorrow','Bag by the door','Pick one thing for tomorrow')],
+ plans:[],prof:{tatto:'s',odori:'s'},mood:'',set:{sig:'soft',tono:'',big:'',vol:12},ap:{t:'',v:'',p:''},draft:{},cr:{step:0,t0:0,back:0,rang:false,feel:'',cant:false,ok:[],exit:'I need a break. I am not leaving you. I will come back.',place:'',signs:'',who:''}});
+const norm=o=>{const f=fresh(),A=x=>Array.isArray(x)?x.filter(y=>y&&typeof y=='object'):[];if(!o||o.v!==1)return f;
+ const s={...f,...o,tm:{...f.tm,...o.tm},set:{...f.set,...o.set},ap:{...f.ap,...o.ap},prof:{...o.prof},draft:{...o.draft},cr:{...f.cr,...o.cr}};
+ s.tasks=A(o.tasks);s.routs=A(o.routs).map(r=>({...r,items:A(r.items)}));s.plans=A(o.plans);s.log=A(o.log);
+ if(o.lang!=='en'){s.lang='en';s.prof={...f.prof,...s.prof};s.tasks.forEach(t=>{t.t=en(t.t);t.step=en(t.step)});s.routs.forEach(q=>{q.n=en(q.n);q.items.forEach(i=>i.t=en(i.t))})}return s};
+let S;try{S=norm(JSON.parse(localStorage.getItem(KEY)))}catch{S=fresh()}
+let warned=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{if(!warned){warned=true;toast('This browser is not saving data: use the backup.')}}};
+let undoS=null,tt;
+const toast=(m,u)=>{undoS=u||null;$('toast').hidden=false;$('toast').firstElementChild.textContent=m;$('toast').lastElementChild.hidden=!u;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,8000)};
+const snap=()=>JSON.stringify(S);
+
+const V=[['ora','Now'],['oggi','Today'],['rout','Routines'],['sensi','Senses'],['crisi','Crisis'],['perche','Why']];let view='ora';
+const go=v=>{view=v;V.forEach(([k])=>$('v-'+k).hidden=k!==v);$('nav').innerHTML=V.filter(x=>x[0]!=='perche').map(([k,n])=>`<button data-a="go" data-i="${k}" ${k===v?'aria-pressed="true" aria-current="page"':''}>${n}</button>`).join('');scrollTo(0,0);if(v==='crisi')openCr()};
+
+const cur=()=>S.tasks.find(t=>t.id===S.cur&&!t.done);
+const el=()=>S.tm.acc+(S.tm.since?Date.now()-S.tm.since:0);
+const stop=()=>{S.tm.acc=el();S.tm.since=0};
+const factor=()=>{const a=S.log.slice(-10).map(x=>x.a/x.e).filter(isFinite).sort((x,y)=>x-y);return a.length<3?0:a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2};
+const pick=id=>{S.cur=id;const t=cur();S.tm={len:+t?.min||15,acc:0,since:0,rang:0,two:false}};
+
+let ctx,nz,gain;
+const ac=()=>{try{ctx??=new (window.AudioContext||window.webkitAudioContext)();ctx.resume()}catch{}return ctx};
+const beep=n=>{if(!ctx)return;for(let i=0;i<n;i++){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+i*.9;o.frequency.value=440;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(n>1?.22:.08,t+.08);g.gain.exponentialRampToValueAtTime(.001,t+.75);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.8)}};
+const signal=()=>{if(S.set.sig==='soft')beep(1);if(S.set.sig==='forte'){beep(3);try{navigator.vibrate?.([300,200,300])}catch{}}};
+let kind='';
+const play=k=>{if(nz){try{nz.stop()}catch{}nz=null}kind=kind===k?'':k;if(kind&&ac()){const n=ctx.sampleRate*6,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);let l=0,p=[0,0,0];for(let i=0;i<n;i++){const w=Math.random()*2-1;if(k==='bianco')d[i]=w*.5;else if(k==='rosa'){p[0]=.99765*p[0]+w*.099046;p[1]=.963*p[1]+w*.2965164;p[2]=.57*p[2]+w*1.0526913;d[i]=(p[0]+p[1]+p[2]+w*.1848)*.12}else{l=(l+.02*w)/1.02;d[i]=l*3}}
+ nz=ctx.createBufferSource();nz.buffer=b;nz.loop=true;gain=ctx.createGain();gain.gain.value=S.set.vol/100;nz.connect(gain).connect(ctx.destination);nz.start()}dNoise()};
+const dNoise=()=>$('noise').innerHTML=[['bianco','White'],['rosa','Pink'],['marrone','Brown']].map(([k,n])=>`<button data-a="noise" data-i="${k}" aria-pressed="${kind===k}">${n}</button>`).join('')+(kind?'<span class="s">Tap again to turn off</span>':'');
+
+let lock=null;
+const wake=async on=>{try{if(on&&!lock)lock=await navigator.wakeLock?.request('screen');else if(!on&&lock){await lock.release();lock=null}}catch{}};
+const tick=()=>{if(S.day!==today()){newDay();draw()}const t=cur(),L=Math.max(1,S.tm.len)*6e4,e=t?el():0,f=Math.max(0,1-e/L);
+ $('pie').setAttribute('stroke-dasharray',f*100+' 100');$('pie').style.visibility=f<=0||!t?'hidden':'';
+ let m;if(!t)m='';else if(e<L)m=Math.ceil((L-e)/6e4)+(Math.ceil((L-e)/6e4)===1?' minute':' minutes');else m=S.tm.two?'Two minutes done. Carry on or stop?':'Time is up, +'+Math.floor((e-L)/6e4)+' min';
+ if($('left').textContent!==m)$('left').textContent=m;$('left').classList.toggle('over',!!t&&e>=L);
+ if(t&&S.tm.since&&e>=L){const n=S.set.sig==='forte'?Math.min(5,1+Math.floor((e-L)/12e4)):1;if(S.tm.rang<n){S.tm.rang=n;save();signal();dOra()}}};
+const dOra=()=>{const t=cur();$('nowT').textContent=t?t.t:'Nothing in progress, and that is fine.';$('nowS').textContent=t?(t.step?'First step: '+t.step:''):'Pick just one thing from the Today page.';
+ const run=S.tm.since,over=t&&el()>=S.tm.len*6e4;
+ $('ctl').innerHTML=!t?'<button class="p" data-a="go" data-i="oggi">Choose what to do</button>':(S.tm.two&&over?'<button class="p" data-a="cont">Carry on</button>':run?'<button class="p" data-a="pause">Pause</button>':`<button class="p" data-a="start">${S.tm.acc?'Resume':'Start'}</button>`)+'<button data-a="done">Done</button>';
+ $('ctl2').innerHTML=!t?'':(!S.tm.acc&&!run?'<button data-a="two">Just 2 minutes</button>':'<button data-a="more">+5 minutes</button>')+'<button data-a="stuck">I\'m stuck</button>';
+ if(!t)$('stuck').hidden=true;tick()};
+const dStuck=()=>{$('stuck').innerHTML=`<h3>What is blocking you?</h3><form id="f-step"><label for="st">It's too big: what is a 2-minute step?</label><div class="r"><input class="g" id="st" autocomplete="off" maxlength="160" placeholder="pick up just the first item"><button>Use this</button></div></form><div class="r" style="margin-top:12px"><button data-a="yuck">It's wet, dirty or smelly</button><button data-a="go" data-i="sensi">Too much going on, or too little</button><button data-a="two">It's boring: just 2 minutes</button><button data-a="later">Not the right time</button></div><p class="s" style="margin:12px 0 0">You can also ask someone to stay with you, in person or on the phone, while you start.</p>`};
+
+const MIN=[5,10,15,20,30,45,60,90];
+const dOggi=()=>{const f=factor(),T=S.tasks.filter(t=>t.top&&!t.done),D=S.tasks.filter(t=>t.done).length;
+ $('ratio').textContent=(D?(D===1?'One thing done today. ':D+' things done today. '):'')+(f>1.15?`You usually need about ${f.toFixed(1)} times what you estimate: see "allow".`:f?'Your time estimates are fairly accurate.':'After three timed tasks you will see how long things really take you.');
+ $('top').innerHTML=T.map(t=>{const o=MIN.includes(+t.min)?MIN:[...MIN,+t.min||15];return `<div class="c"><h3>${E(t.t)}</h3><label for="s${E(t.id)}">First step, tiny</label><input id="s${E(t.id)}" data-f="step" data-i="${E(t.id)}" value="${E(t.step)}" maxlength="160" autocomplete="off" placeholder="what do you do first?"><div class="r" style="margin-top:10px"><div><label for="m${E(t.id)}">How long will it take?</label><select id="m${E(t.id)}" data-f="min" data-i="${E(t.id)}">${o.map(m=>`<option value="${m}" ${m===+t.min?'selected':''}>${m} min${f>1.15?' (allow '+Math.ceil(m*f)+')':''}</option>`).join('')}</select></div><button class="p" data-a="begin" data-i="${E(t.id)}" style="align-self:end">Do this one</button><button class="t" data-a="down" data-i="${E(t.id)}" style="align-self:end">Not today</button></div></div>`}).join('')||'<p>None yet. Pick one from the list below.</p>';
+ $('inbox').innerHTML=S.tasks.filter(t=>!t.top&&!t.done).map(t=>`<div class="c r"><span class="g" style="overflow-wrap:anywhere">${E(t.t)}</span><button data-a="up" data-i="${E(t.id)}">Today</button><button class="t" data-a="del" data-i="${E(t.id)}">Delete</button></div>`).join('')||'<p class="s">Empty. What you write or park lands here.</p>'};
+const hm=m=>{m=(m%1440+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const dAp=()=>{const {t,v,p}=S.ap;if(!/^\d\d:\d\d/.test(t)){$('aO').textContent="Enter the time: this works backwards, with 10 minutes to spare.";return}const a=+t.slice(0,2)*60+ +t.slice(3,5),o=a-10-(+v||0);$('aO').innerHTML=`Start getting ready at <strong>${hm(o-(+p||0))}</strong>, leave at <strong>${hm(o)}</strong>. Set two phone alarms now: this page makes no sound when closed.`};
+
+const dRout=()=>{const op=new Set([...document.querySelectorAll('#routs details[open]')].map(d=>d.dataset.k));
+ $('routs').innerHTML=S.routs.map(r=>`<div class="c"><h3>${E(r.n)}</h3>${r.items.map(i=>`<div class="it"><label><input type="checkbox" data-f="chk" data-r="${E(r.id)}" data-i="${E(i.id)}" ${i.d?'checked':''}><span>${E(i.t)}</span></label></div>`).join('')||'<p class="s">Add the first step under Edit.</p>'}<details data-k="${E(r.id)}" ${op.has(r.id)?'open':''}><summary>Edit</summary>${r.items.map(i=>`<div class="it"><span style="flex:1">${E(i.t)}</span><button class="t" data-a="iUp" data-r="${E(r.id)}" data-i="${E(i.id)}" aria-label="Move up: ${E(i.t)}">Up</button><button class="t" data-a="iDel" data-r="${E(r.id)}" data-i="${E(i.id)}" aria-label="Remove: ${E(i.t)}">Remove</button></div>`).join('')}<form data-addto="${E(r.id)}" class="r"><input class="g" id="n${E(r.id)}" aria-label="New step for ${E(r.n)}" placeholder="new step" maxlength="120" autocomplete="off"><button>Add</button></form><button class="t" data-a="rDel" data-i="${E(r.id)}">Delete routine</button></details></div>`).join('');
+ $('plans').innerHTML=S.plans.map(p=>`<div class="c r"><span class="g" style="overflow-wrap:anywhere"><strong>If</strong> ${E(p.s)}, <strong>then</strong> ${E(p.a)}.</span><button class="t" data-a="pDel" data-i="${E(p.id)}">Delete</button></div>`).join('')};
+
+const SE=[
+['udito','Sounds',['Headphones or earplugs, or a quieter room','Turn off one source of noise: TV, extractor fan, notifications'],['Music with a beat while you do something practical','Try a background noise, below'],'Use alarms with a repeated sound and vibration'],
+['vista','Light and clutter',['Dim the light or turn towards a bare wall','Cover or clear everything from the table except one thing'],['Turn on a brighter light or sit near the window','Use a bright colour for the thing you must not forget'],'Put a big note where you have to walk past, not in a drawer'],
+['tatto','Touch, wet and dirty',['Dry your hands and change anything damp','Put a layer in between: gloves, tongs, a cloth','Change the clothing that bothers you, cut out labels and hard seams'],['Hold a dry object to fidget with','A heavy blanket or a snug top, if you like them'],'Check temperature and clothes by eye before you go out'],
+['odori','Smells and tastes',['Open the window or change room','Choose unscented detergent and soap'],['A strong taste, such as mint or citrus','A scent you like, on a handkerchief'],'Write the date on opened food: don\'t rely on smell alone'],
+['movimento','Movement',['Sit with your feet on the floor, move slowly','In a car or bus, look at a point far away'],['Five minutes of stairs or brisk walking','Do the task standing or walking'],'Plan a movement break between two tasks'],
+['corpo','Body signals',['Sit or lie down for five minutes somewhere quiet','Loosen shoulders and jaw, breathe calmly'],['Carry the bags, push against a wall, stretch','Change position or room'],'Set fixed reminders to drink, eat, use the toilet and rest']];
+const JB=[
+['Washing dishes','Put on lined, long-cuffed gloves',['Scrape food off dry, with a spatula, before any water','Use a brush with a long handle, not a sponge','Rinse with the water already running, so your hands never go into the sink','Keep a dry towel on your shoulder']],
+['Taking out the bin','Put on gloves and open the window',['Tie the bag before it is full','Put a second bag ready before you lift the first','Keep food waste in a small closed tub and empty it often']],
+['Cleaning the bathroom','Put on gloves and open the window',['Use long-handled tools and disposable cloths','Spray, leave the room while it works, come back to wipe','Choose unscented products, and never mix two products']],
+['Raw or sticky food','Put on food gloves or take the tongs',['Buy it already cut or washed','Tip it from the pack straight into the pan','Change gloves after raw meat, and still wash your hands']],
+['Shower or hair wash','Put a warm towel within reach',['Warm the room first','Use a handheld shower head and wet one area at a time','Keep your face dry with a small towel or a visor','Stay in the warm bathroom until you are fully dry']],
+['Washing hands','Put a soft, dry towel next to the sink',['Set the water to a temperature you like before you start','Pick an unscented soap that rinses off fast','Dry well between the fingers, then hand cream if you like the feel']],
+['Laundry','Put on dry gloves',['Move wet clothes with gloves or tongs','Use the dryer or a longer spin so they come out less wet','Keep a closed basket for smelly items and wash them first']],
+['Rain','Put the hooded jacket by the door',['Waterproof shoes and spare dry socks in the bag','A small towel in the bag for hands and face','Add ten minutes so you never have to run through it']]];
+const OP=[['n','About average'],['s','Bothers me easily'],['c','I look for more of it'],['b','I often don\'t notice it']];
+const dSensi=()=>{$('mood').innerHTML=[['su','Too much'],['ok','Just right'],['giu','Flat, bored']].map(([k,n])=>`<button data-a="mood" data-i="${k}" aria-pressed="${S.mood===k}">${n}</button>`).join('');
+ const by=k=>SE.filter(s=>S.prof[s[0]]===k),li=a=>'<ul>'+a.map(x=>`<li>${E(x)}</li>`).join('')+'</ul>';let h='';
+ if(S.mood==='su'){const a=[...by('s'),...SE.filter(s=>['udito','vista'].includes(s[0])&&!S.prof[s[0]])];h='<h3>Take one thing away. One is enough.</h3>'+a.map(s=>`<strong>${s[1]}</strong>${li(s[2])}`).join('')+'<p style="margin:0">Then five minutes of doing nothing, before you decide anything else.</p>'}
+ if(S.mood==='giu'){const a=[...by('c'),...by('b')],b=a.length?a:SE.filter(s=>['movimento','udito'].includes(s[0])&&S.prof[s[0]]!=='s');h=b.length?'<h3>Add one thing, then start</h3>'+b.map(s=>`<strong>${s[1]}</strong>${li(s[3])}`).join(''):'<h3>Change room or position, then start</h3>'}
+ if(S.mood==='ok')h='<h3>Good moment for the hardest thing</h3><button class="p" data-a="go" data-i="ora">Go to Now</button>';
+ const b=by('b');if(b.length)h+=`<h3 style="margin-top:14px">Every day, make the signals stronger</h3>${li(b.map(s=>s[4]))}`;
+ $('tips').innerHTML=h?`<div class="c">${h}</div>`:''};
+let jb=0;const dJob=()=>{$('jobs').innerHTML=JB.map((j,i)=>`<button data-a="job" data-i="${i}" aria-pressed="${jb===i}">${j[0]}</button>`).join('');const j=JB[jb];$('job').innerHTML=`<div class="c"><h3>${j[0]}</h3><p style="margin:0"><strong>First:</strong> ${j[1]}.</p><ul>${j[2].map(x=>`<li>${x}</li>`).join('')}</ul><button class="p" data-a="addJob">Add to my list</button></div>`};
+const dProf=()=>$('prof').innerHTML=SE.map(s=>`<div class="c r"><label class="g" for="pr-${s[0]}" style="color:var(--ink);font-size:inherit"><strong>${s[1]}</strong></label><select id="pr-${s[0]}" data-f="prof" data-i="${s[0]}" style="flex:1 1 240px">${OP.map(([k,n])=>`<option value="${k}" ${(S.prof[s[0]]||'n')===k?'selected':''}>${n}</option>`).join('')}</select></div>`).join('');
+const dSet=()=>{const r=document.documentElement;S.set.tono?r.dataset.tono=S.set.tono:delete r.dataset.tono;S.set.big?r.dataset.big=1:delete r.dataset.big;$('sSig').value=S.set.sig;$('sTono').value=S.set.tono;$('sBig').value=S.set.big;$('vol').value=S.set.vol;$('aT').value=S.ap.t;$('aV').value=S.ap.v;$('aP').value=S.ap.p;document.querySelectorAll('[data-cr]').forEach(x=>x.value=S.cr[x.dataset.cr])};
+
+// Crisis: one instruction per screen, in this order
+const FE=['Angry','Overwhelmed','Hurt','Ashamed','Exhausted','Touched too much'];
+const clock=t=>{const d=new Date(t);return hm(d.getHours()*60+d.getMinutes())};
+const cs=(n,x)=>{Object.assign(S.cr,{step:n,t0:Date.now()},x);save();dCr();scrollTo(0,0)};
+const openCr=()=>{const c=S.cr,ref=Math.max(c.t0,c.back);if(!c.step||Date.now()-ref>36e5)cs(0,{back:0,rang:false,feel:'',cant:false,ok:[]});else dCr()};
+const dCr=()=>{const c=S.cr,b=(k,t,p,i='')=>`<button ${p?'class="p"':''} data-a="cr" data-i="${k}" data-v="${i}">${t}</button>`;let h='';
+ if(c.step===0)h=`<h1>Stop. Say nothing.</h1><p id="cBig">5</p><p>Mouth closed. Hands still.</p><div class="r">${b('out','Now I walk away',1)}</div>`;
+ if(c.step===1)h=c.cant?`<h1>Turn away</h1><p>Look at one still spot. Put on headphones. You do not have to answer.</p><div class="r">${b('air','Next: breathe',1)}${b('show','Show my sentence')}</div>`
+  :`<h1>Walk away now</h1><p>${c.place?'Go to: '+E(c.place)+'.':'Another room, the toilet, outside.'} No last word.</p><div class="r">${b('air','I am away from them',1)}${b('show','Show my sentence')}${b('cant','I can\'t leave')}</div><p style="font-size:16px">Alone with small children? Make sure they are safe and stay close enough to hear them.</p>`;
+ if(c.step===2)h=`<h1>Breathe slowly</h1><div id="cAir"></div><p id="cSec"></p><div class="r">${b('name','Next',1)}</div>`;
+ if(c.step===3)h=`<h1>What is it?</h1><p>Tap one word. No explaining.</p><div class="r">${FE.map((x,i)=>b('feel',x,0,i)).join('')}</div><div class="r">${b('wait','Skip')}</div>`;
+ if(c.step===4){const l=[SE[0],...SE.slice(1).filter(x=>S.prof[x[0]]==='s')].slice(0,3).map(x=>x[2][0]);h=`<h1 id="cBack"></h1>${c.feel?`<p>${E(c.feel)}. That makes sense. It will pass.</p>`:''}<p>Take one thing away:</p><blockquote>${l.map(E).join('<br>or<br>')}</blockquote><p>No messages. No replaying the argument.</p>${c.who?`<p>You can call ${E(c.who)}.</p>`:''}<div class="r">${b('check','I think I am ready',1)}${b('plus','+10 minutes')}${b('show','Show my sentence')}</div>`}
+ if(c.step===5)h=`<h1>Ready to go back?</h1><div style="margin:auto">${['My voice would sound normal','I can listen for one minute without answering','I know the one thing I want to say'].map((x,i)=>`<label for="ck${i}"><input type="checkbox" id="ck${i}" data-ck="${i}" ${c.ok.includes(i)?'checked':''}><span>${x}</span></label>`).join('')}</div><div class="r">${b('fix','Go back',c.ok.length===3)}${b('plus','Not yet: +10 minutes',c.ok.length<3)}</div>`;
+ if(c.step===6)h=`<h1>Go back and repair</h1><p>Pick one. Read it out if that is easier.</p>${['I left to calm down, not to leave you. I am back.','I yelled. I am sorry. You did not deserve that.','I said something hurtful. I am sorry. I take it back.','I am calmer. I need less noise right now. Can we talk one at a time?'].map(x=>`<blockquote>${x}</blockquote>`).join('')}<div class="r">${b('end','Done',1)}</div>`;
+ $('cBox').innerHTML=h;cTick()};
+const cTick=()=>{const c=S.cr,e=(Date.now()-c.t0)/1000;
+ if(c.step===4&&c.back&&Date.now()>=c.back&&!c.rang){c.rang=true;save();signal()}
+ if(view!=='crisi')return;
+ if(c.step===0){const n=Math.max(0,5-Math.floor(e));$('cBig').textContent=n||'Good.'}
+ if(c.step===2){const p=e%10,i=p<5,k=i?p/5:(10-p)/5,left=Math.max(0,120-e);$('cAir').textContent=i?'In':'Out';$('cAir').style.transform=matchMedia('(prefers-reduced-motion:reduce)').matches?'':`scale(${.62+.38*k})`;const m=left?`About ${left>60?'2 minutes':'1 minute'} to go`:'Two minutes done. Stay longer if you like.';if($('cSec').textContent!==m)$('cSec').textContent=m}
+ if(c.step===4){const m=Date.now()<c.back?`${c.cant?'Stay quiet':'Stay away'} until ${clock(c.back)}`:'Time to check';if($('cBack').textContent!==m)$('cBack').textContent=m}};
+const CR={out:()=>{if(S.tm.since){stop();wake(0);dOra()}cs(1,{back:Date.now()+12e5})},cant:()=>cs(1,{cant:true}),air:()=>cs(2),name:()=>cs(3),feel:v=>cs(4,{feel:FE[v]}),wait:()=>cs(4),check:()=>cs(5,{ok:[]}),plus:()=>cs(4,{back:Math.max(Date.now(),S.cr.back)+6e5,rang:false}),fix:()=>cs(6),
+ end:()=>{S.cr={...S.cr,step:0,t0:0,back:0,rang:false,feel:'',cant:false,ok:[]};save();go('sensi');toast('You came back. That was the hard part.')},
+ show:()=>{const c=S.cr;$('show').innerHTML=`<span>${E(c.exit||fresh().cr.exit)}</span>${c.back>Date.now()?`<span>Back at ${clock(c.back)}</span>`:''}<small>Tap to close</small>`;$('show').hidden=false;$('show').focus()}};
+const P='https://pubmed.ncbi.nlm.nih.gov/',C='https://pmc.ncbi.nlm.nih.gov/articles/';
+$('sci').innerHTML=[
+['Three priorities, small steps, "I\'m stuck"','Good','A review of 43 randomised trials points to organisational strategies and to acceptance and mindfulness techniques as the parts that raise treatment response. Problem solving also looks promising.','The limit of three things is a practical choice, not a number from the studies.',C+'PMC11683884/','BMJ Mental Health, 2024'],
+['Routines, time and senses together','Fair','In a randomised study of women with ADHD, 7 weeks of occupational therapy on routines, time, stress and senses lowered self-reported stress and symptoms.','A very small study: 25 women, with no comparison treatment.',P+'32078512/','Am J Occup Ther, 2020'],
+['Wet, dirty and smelly jobs','Good on the problem, weak on the remedy','In a study of 27 adults with ADHD and 24 without, those with ADHD reported stronger sensitivity to touch, and lab measures showed signs of touch overload.','It did not test gloves, tools or wet and dirty textures. Those tips are practical reasoning: keep the ones that work for you.',C+'PMC11323665/','BMC Psychiatry, 2024'],
+['Time disc and corrected estimate','Good on the problem, indirect on the remedy','Meta-analyses find that people with ADHD perceive and estimate time less accurately.','That a visual disc makes up for this is a reasonable deduction, not a result of those studies.','https://eprints.soton.ac.uk/456003','JAACAP, 2022'],
+['If… then… plans','Good in general, limited for adults with ADHD','A meta-analysis of people with mental health problems finds a large effect on reaching goals.','The ADHD-specific studies found were mostly in children.','https://eprints.whiterose.ac.uk/id/eprint/94825','Br J Clin Psychol, 2015'],
+['Sensory profile','Good on the problem, weak on the remedy','A meta-analysis finds more sensitivity, more avoiding and more missed signals in people with ADHD. A study of 116 adults agrees, especially for women.','The individual sensory tips are practical experience: keep only those that help you.','https://sensoryproject.org/wp-content/uploads/2025/04/Jurek-et-al-2025.pdf','JAACAP, 2025'],
+['Background noise','Small effect','White and pink noise slightly improve attention tasks in the lab. In people without ADHD they make them worse.','Studied in children and young adults, not at 38. The review pooled white and pink noise, not brown.',P+'38428577/','JAACAP, 2024'],
+['Company while you start','Uncertain','Many people find it useful, but the few studies give no clear result.','Only a suggestion, and it costs nothing.','https://arxiv.org/abs/2509.12153','Preprint, 2025'],
+['Crisis: stop for a few seconds, then leave','Fair','In a lab experiment with couples, forced pauses lowered aggression. Pauses of 5, 10 and 15 seconds worked equally well.','It was a game with noise blasts, not a real family argument. The 20 minutes away is a practical choice.',C+'PMC11331989/','Communications Psychology, 2024'],
+['Crisis: calm the body, do not let it out','Good','A review of 154 studies finds that calming activities, such as slow breathing, reduce anger and aggression. Venting or going for a run does not work reliably.','Few of these studies are about ADHD. Equal breaths in and out are used because longer out-breaths showed no clear advantage.',P+'38518585/','Clin Psychol Rev, 2024'],
+['Crisis: name the feeling','Mixed','Several experiments find that putting a feeling into one word softens it.','Not all studies agree, and most used pictures in a lab, not real anger.','https://journals.sagepub.com/doi/10.1177/1754073917742706','Emotion Review, 2018'],
+['Why strong emotions belong here','Good on the problem','A meta-analysis of 13 studies finds more difficulty regulating emotions in adults with ADHD.','It explains the outburst; it does not make the hurt smaller for others. That is why the last step is repair, which is a design choice.',P+'32164655/','BMC Psychiatry, 2020'],
+['No points, streaks or scolding','Design choice','None of the studies searched here proves this.','It is there so you can start again after a skipped day.','','']
+].map(([t,l,a,b,u,n])=>`<div class="c"><h3>${t}</h3><p class="lv">${l}</p><p>${a}</p><p class="s" style="margin:0"><strong>Limit:</strong> ${b}${u?` <a href="${u}">${n}</a>`:''}</p></div>`).join('');
+
+const draw=()=>{dOra();dOggi();dAp();dRout();dSensi();dJob();dProf();dNoise();dSet()};
+const newDay=()=>{S.day=today();S.tasks=S.tasks.filter(t=>!t.done);S.routs.forEach(r=>r.items.forEach(i=>i.d=false));S.mood='';save()};
+const add=t=>S.tasks.push({id:uid(),t,min:15,step:'',top:false,done:false});
+const rt=d=>S.routs.find(r=>r.id===d.r);
+const A={
+ cr:d=>{CR[d.i](d.v);return 1},hide:()=>{$('show').hidden=true;return 1},
+ go:d=>{go(d.i)},
+ start:()=>{ac();S.tm.since=Date.now();wake(1)},pause:()=>{stop();wake(0)},
+ cont:()=>{S.tm.two=false;S.tm.len=Math.max(+cur().min||15,Math.ceil(el()/6e4)+1);S.tm.rang=0;if(!S.tm.since)S.tm.since=Date.now()},
+ two:()=>{ac();S.tm={len:2,acc:0,since:Date.now(),rang:0,two:true};$('stuck').hidden=true;wake(1)},
+ more:()=>{S.tm.len=Math.max(S.tm.len,Math.floor(el()/6e4))+5;S.tm.rang=0;S.tm.two=false},
+ stuck:()=>{const h=$('stuck').hidden;if(h)dStuck();$('stuck').hidden=!h;return 1},
+ later:()=>{const t=cur();t.top=false;S.cur='';$('stuck').hidden=true;wake(0);toast('Moved to "To decide".')},
+ done:()=>{const u=snap(),t=cur(),a=Math.round(el()/6e4);t.done=true;if(el()>3e4)S.log=[...S.log,{e:+t.min||15,a:Math.max(1,a)}].slice(-30);S.cur='';stop();$('stuck').hidden=true;wake(0);toast(a?`Done. Estimate ${t.min} min, actual ${a}.`:'Done.',u)},
+ begin:d=>{if(S.cur!==d.i||!cur())pick(d.i);go('ora')},
+ up:d=>{if(S.tasks.filter(t=>t.top&&!t.done).length>=3){toast('You already have three. Finish one first, or tap "Not today" on one.');return 1}S.tasks.find(t=>t.id===d.i).top=true},
+ down:d=>{S.tasks.find(t=>t.id===d.i).top=false;if(S.cur===d.i){S.cur='';stop();wake(0)}},
+ del:d=>{const u=snap();S.tasks=S.tasks.filter(t=>t.id!==d.i);toast('Deleted.',u)},
+ iDel:d=>{const u=snap(),r=rt(d);r.items=r.items.filter(i=>i.id!==d.i);toast('Step removed.',u)},
+ iUp:d=>{const a=rt(d).items,k=a.findIndex(i=>i.id===d.i);if(k>0)[a[k-1],a[k]]=[a[k],a[k-1]]},
+ rDel:d=>{const u=snap();S.routs=S.routs.filter(r=>r.id!==d.i);toast('Routine deleted.',u)},
+ pDel:d=>{const u=snap();S.plans=S.plans.filter(p=>p.id!==d.i);toast('Plan deleted.',u)},
+ job:d=>{jb=+d.i;dJob();return 1},addJob:()=>{add(JB[jb][0]);S.tasks[S.tasks.length-1].step=JB[jb][1];toast('Added to Today, with the first step ready.')},yuck:()=>{go('sensi');$('yuck').scrollIntoView();return 1},
+ mood:d=>{S.mood=S.mood===d.i?'':d.i},noise:d=>{play(d.i);return 1},
+ undo:()=>{if(undoS)S=norm(JSON.parse(undoS));$('toast').hidden=true},
+ bakOut:()=>{$('bak').value=JSON.stringify({...S,draft:{}});$('bak').select();(navigator.clipboard?.writeText($('bak').value)||Promise.reject()).then(()=>toast('Copied. Paste it into a note.'),()=>toast('Select the text and copy it by hand.'));return 1},
+ bakIn:()=>{try{const o=JSON.parse($('bak').value);if(o?.v!==1)throw 0;const u=snap();S=norm(o);$('bak').value='';toast('Data restored.',u)}catch{toast('That text is not a valid backup. Your data has not changed.');return 1}}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.dataset.a,i=b.dataset.i;if(A[k](b.dataset)===1||k==='go')return;save();draw();if(!document.activeElement||document.activeElement===document.body){const n=[...document.querySelectorAll(`[data-a="${k}"]`)].find(x=>x.dataset.i===i);n?.focus({preventScroll:true})}});
+document.addEventListener('change',e=>{const x=e.target,f=x.dataset.f,i=x.dataset.i;
+ if(x.dataset.ck){const k=+x.dataset.ck;S.cr.ok=x.checked?[...S.cr.ok,k]:S.cr.ok.filter(q=>q!==k);dCr();$(x.id).focus()}else
+ if(f==='step'||f==='min'){const t=S.tasks.find(t=>t.id===i);t[f]=f==='min'?+x.value:x.value.trim();if(S.cur===i&&f==='min'&&!S.tm.acc&&!S.tm.since)S.tm.len=t.min;dOra()}
+ else if(f==='chk')S.routs.find(r=>r.id===x.dataset.r).items.find(q=>q.id===i).d=x.checked;
+ else if(f==='prof'){S.prof[i]=x.value;if(i==='udito'){S.set.sig={s:'vis',b:'forte'}[x.value]||'soft';toast('Timer signal adapted to your sound setting: you can change it below.')}dSensi();dSet()}
+ else if(x.id==='sSig'||x.id==='sTono'||x.id==='sBig'){S.set[{sSig:'sig',sTono:'tono',sBig:'big'}[x.id]]=x.value;dSet()}
+ else return;save()});
+const DR=['park','add','rN','pS','pA'];
+document.addEventListener('input',e=>{const x=e.target;if(x.id==='vol'){S.set.vol=+x.value;if(gain)gain.gain.value=x.value/100;save()}else if(x.id==='aT'||x.id==='aV'||x.id==='aP'){S.ap[{aT:'t',aV:'v',aP:'p'}[x.id]]=x.value;dAp();save()}else if(x.dataset.cr){S.cr[x.dataset.cr]=x.value;save()}else if(DR.includes(x.id)){S.draft[x.id]=x.value;save()}});
+const take=i=>{const v=$(i).value.trim();if(v){$(i).value='';delete S.draft[i]}return v};
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;let v,foc;
+ if(f.id==='f-park'){if(!(v=take('park')))return;add(v);toast('Parked in Today. Back to what you were doing.')}
+ else if(f.id==='f-add'){if(!(v=take('add')))return;add(v)}
+ else if(f.id==='f-step'){v=$('st').value.trim();if(!v)return;cur().step=v;$('stuck').hidden=true}
+ else if(f.id==='f-rout'){if(!(v=take('rN')))return;S.routs.push({id:uid(),n:v,items:[]})}
+ else if(f.id==='f-plan'){if(!$('pS').value.trim()||!$('pA').value.trim()){toast('Both parts are needed: if… and then…');return}S.plans.push({id:uid(),s:take('pS'),a:take('pA')})}
+ else if(f.dataset.addto){const x=f.querySelector('input');v=x.value.trim();if(!v)return;S.routs.find(r=>r.id===f.dataset.addto).items.push({id:uid(),t:v,d:false});foc=x.id}
+ save();draw();if(foc)$(foc)?.focus()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){lock=null;if(S.tm.since)wake(1);dOra()}});
+if(S.day!==today())newDay();
+DR.forEach(i=>{if(S.draft[i])$(i).value=S.draft[i]});
+go('ora');draw();setInterval(tick,1000);setInterval(cTick,100);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script>
+</body>
+</html>
