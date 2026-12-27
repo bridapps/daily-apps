@@ -56,7 +56,7 @@ There is no build step. Edit `index.html` in the app's folder and commit to `mai
 ## Limits
 - Not a treatment, and not tested in a study.
 - No sound or alarm when the app is closed.
-- Phone numbers shown (112, 101, 102, 106, 02 648 40 14) are for Belgium. Check them now and then.
+- Phone numbers in the adult app (112, 101, 106, 02 648 40 14) are for Belgium. Check them now and then. The kids' app shows no phone numbers, on purpose.
 - Tested in a simulated phone browser, not on every real phone.
 
 ## Evidence
