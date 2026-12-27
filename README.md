@@ -4,7 +4,7 @@ Two small web apps for everyday life, made for private family use.
 
 | App | For | Language | Folder |
 |---|---|---|---|
-| One thing at a time | Adults with ADHD and sensory sensitivities | English | `adult/` |
+| One thing at a time | Adults | English | `adult/` |
 | Eén ding tegelijk | Children of about 9 | Dutch (Flanders) | `kids/` |
 
 ## Put it online (once)
