@@ -7,12 +7,37 @@ Two small web apps for everyday life, made for private family use.
 | One thing at a time | Adults with ADHD and sensory sensitivities | English | `adult/` |
 | Eén ding tegelijk | Children of about 9 | Dutch (Flanders) | `kids/` |
 
-## Install on a phone
-Open the app's page, then:
-- Android, Chrome: menu, "Add to Home screen" or "Install".
-- iPhone, Safari: Share, "Add to Home Screen".
+## Put it online (once)
+1. In this repository: Settings, then Pages.
+2. Under "Build and deployment", Source: "Deploy from a branch".
+3. Branch `main`, folder `/ (root)`, Save.
+4. Wait a few minutes, then open the links below.
 
-Add the icon first, then fill things in.
+## Install on a phone
+Open the app's own page, not the page that shows both apps:
+- Adult: https://bridapps.github.io/daily-apps/adult/
+- Kids: https://bridapps.github.io/daily-apps/kids/
+
+**Android, in Chrome**
+1. Open the link.
+2. Tap the three dots at the top right.
+3. Tap "Add to Home screen", then "Install".
+
+**iPhone or iPad, in Safari**
+1. Open the link.
+2. Tap Share. On iOS 26: tap the three dots first, then Share.
+3. Scroll down and tap "Add to Home Screen".
+4. Leave "Open as Web App" on and tap "Add".
+
+**Then**
+1. Open the app from its new icon while online, so it can save its offline copy.
+2. Only now fill things in.
+3. Kids' app: tap the gear icon and set it up together.
+
+**If it does not work**
+- 404 page: Pages is off or still starting. Wait and reload.
+- No "Add to Home screen": the link probably opened inside WhatsApp or another app. Open it in Chrome or Safari.
+- To remove an app, first copy the backup text, because removing it can erase its data.
 
 ## Data
 - Everything typed stays in that browser. There is no account, server, sync or tracking.
